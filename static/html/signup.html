@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear cuentas</title>
+</head>
+<body>
+    <h1>Crar cuenta</h1>
+    <form action="/signup" method="post">
+        <div class="from-group">
+            <label for="inpUsername">Nombre del usuario</label><br/>
+            <input type="text" name="username" id="inpUsername" required autofocus />
+        </div>
+        <div class="from-group">
+            <label for="inpPassword">Contraseña</label><br/>
+            <input type="password" name="password" id="inpPassword" required />
+        </div>
+        <div class="from-group">
+            <label for="inpPassword2">Repetir Contraseña</label><br/>
+            <input type="password" name="password2" id="inpPassword2" required />
+        </div>
+        <div class="from-group">
+            <button type="submit">Crear cuentas</button>
+        </div>
+
+    </form>
+</body>
+</html>
