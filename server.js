@@ -7,6 +7,34 @@ const port = 3000;
 const users = [];
 const sessions = {};
 
+const isValidPassword = function(password){
+    //Longitud minima de 10 caracteres
+    if(password.length < 10 ){
+        return false;
+    }
+    //Contener una Mayuscula
+    if (!/[A-Z]/.test(password)){
+        return false;
+    }
+    //Contener al menos una minuscula
+    if (!/[a-z]/.test(password)){
+        return false;
+    }
+    //Contener al menos un número
+    if (!/[0-9]/.test(password)){
+        return false;
+    }
+    //Contener al menos un caracter especial
+    if(!/[^A-Za-z0-9]/.test(password)){
+        return false;
+    }
+    //Que un caracter no se repita mas de 3 veces consecutivas.
+    if(/(.)\1{3,}/.test(password)){
+        return false;
+    }
+    return true;
+}
+
 const createSession = function(req, res) {
     const userAgent  = req.get('user-agent');
     const sessionId = crypto.randomBytes(16).toString('base64url'); //cifrado con el randomByte, base64URL significa que en la red no genere problema por el +/ si no -_
@@ -65,7 +93,36 @@ app.get('/', (req, res)=>{
 
 app.post('/login', (req, res)=>{
     console.log(req.body);
-    const {username} =req.body;
+    let {username, password} =req.body;
+
+    //Validando que el usuario y contraseña no esten vacios
+    if(username.trim() == "" || password == ""){
+        res.send('Datos de acceso incorrecto.');
+        return;
+    }
+
+    //Convierte el username que tenga mayusculas a minusculas
+    username = username.toLowerCase();
+
+    //Buscar un usuario dentro de una lista de usuarios (array) comparando con el username
+    const user = users.find(u => u.username == username);
+
+    //Verifica que exista el usuario, si no existe lo saca.
+    if(!user){
+        res.send('Datos de acceso incorrectos.');
+        return;
+    }
+
+    //Verifica que las contraseñas que no sean distintas
+    if(user.password != password){
+        res.send('Datos de acceso incorrectos.')
+        return;
+    }
+
+
+
+
+
     const sessionId = createSession(req, res); //cifrado con el randomByte, base64URL significa que en la red no genere problema por el +/ si no -_
     sessions[sessionId] ['username'] = username;
     res.redirect(302, '/home');
@@ -89,12 +146,13 @@ app.post('/signup', (req, res) => {
     }
     username = username.toLowerCase();
     const user = users.find(u => u.username == username);
-
+    
     if (user) {
         res.send("Nombre de usuario ya esta en uso.");
         return;
     }
-    users.push({username, password});
+    users.push({ username, password });
+    res.redirect('/login');
 
 });
 
