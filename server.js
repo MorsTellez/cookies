@@ -1,9 +1,10 @@
 const express = require('express');
 const crypto = require('crypto');
-const cookieParser = require('cookie-parser')
+const cookieParser = require('cookie-parser');
+//hasing de las contraseñas
+const bcrypt = require('bcrypt');
 const app = express();
 const port = 3000;
-
 const users = [];
 const sessions = {};
 
@@ -91,7 +92,7 @@ app.get('/', (req, res)=>{
     //res.json({mensajE: 'HOLA MUNDO'});
 });
 
-app.post('/login', (req, res)=>{
+app.post('/login', async (req, res)=>{
     console.log(req.body);
     let {username, password} =req.body;
 
@@ -114,14 +115,10 @@ app.post('/login', (req, res)=>{
     }
 
     //Verifica que las contraseñas que no sean distintas
-    if(user.password != password){
+    if(!await bcrypt.compare(password, user.password)){
         res.send('Datos de acceso incorrectos.')
         return;
     }
-
-
-
-
 
     const sessionId = createSession(req, res); //cifrado con el randomByte, base64URL significa que en la red no genere problema por el +/ si no -_
     sessions[sessionId] ['username'] = username;
@@ -133,7 +130,7 @@ app.get('/home', sessionHijackCheckMiddleware, sessionMiddleware, (req, res) => 
     res.send(`Hola ${req.userData.username}`);
 });
 
-app.post('/signup', (req, res) => {
+app.post('/signup', async (req, res) => {
     let {username, password, password2} = req.body;
 
     if(password != password2){
@@ -151,6 +148,12 @@ app.post('/signup', (req, res) => {
         res.send("Nombre de usuario ya esta en uso.");
         return;
     }
+
+    //hasing para la promesa de nivel 12
+    let promesa = bcrypt.hash(password, 12);
+    //el await esta esperando la promesa
+    password = await promesa;
+
     users.push({ username, password });
     res.redirect('/login');
 
